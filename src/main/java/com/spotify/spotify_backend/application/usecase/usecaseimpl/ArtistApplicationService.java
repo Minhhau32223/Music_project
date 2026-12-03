@@ -5,12 +5,13 @@ import com.spotify.spotify_backend.application.dto.Request.*; import com.spotify
 import com.spotify.spotify_backend.domain.exception.*; import com.spotify.spotify_backend.domain.model.*; import com.spotify.spotify_backend.infrastructure.persistence.entity.*; import com.spotify.spotify_backend.infrastructure.persistence.repository.*;
 import lombok.RequiredArgsConstructor;
 @Service @RequiredArgsConstructor public class ArtistApplicationService {
- private final ArtistApplicationJpaRepository applications; private final UserJpaRepository users; private final ArtistJpaRepository artists;
+ private final ArtistApplicationJpaRepository applications; private final UserJpaRepository users; private final ArtistJpaRepository artists; private final com.spotify.spotify_backend.domain.repository.CloudinaryRepository cloudinary;
  @Transactional public ArtistApplicationResponse apply(Long userId, CreateArtistApplicationRequest request){
   UserEntity user=users.findById(userId).orElseThrow(()->new NotFoundException("User not found"));
   if(user.getRole()==Role.ARTIST) throw new ConflictException("Artist cannot apply again");
   if(applications.existsByUserIdAndStatus(userId,ArtistApplicationStatus.PENDING)) throw new ConflictException("A pending artist application already exists");
-  return response(applications.save(ArtistApplicationEntity.builder().userId(userId).artistName(request.artistName()).bio(request.bio()).profileImage(request.profileImage()).status(ArtistApplicationStatus.PENDING).build())); }
+  String profileImage=cloudinary.uploadFile(request.profileImage(),"artist-applications");
+  return response(applications.save(ArtistApplicationEntity.builder().userId(userId).artistName(request.artistName()).bio(request.bio()).profileImage(profileImage).status(ArtistApplicationStatus.PENDING).build())); }
  public List<ArtistApplicationResponse> mine(Long userId){return applications.findByUserIdOrderBySubmittedAtDesc(userId).stream().map(this::response).toList();}
  public List<ArtistApplicationResponse> pending(){return applications.findByStatusOrderBySubmittedAtAsc(ArtistApplicationStatus.PENDING).stream().map(this::response).toList();}
  public ArtistApplicationResponse get(Long id){return response(applications.findById(id).orElseThrow(()->new NotFoundException("Artist application not found")));}
