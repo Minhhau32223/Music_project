@@ -94,10 +94,11 @@ public class ArtistContentService {
 
     @Transactional
     public ArtistContentResponse createSong(Long userId, CreateArtistSongRequest request) {
-        ArtistEntity artist = currentArtist(userId); AlbumEntity album = albumForArtist(artist.getId(), request.albumId());
+        ArtistEntity artist = currentArtist(userId);
+        AlbumEntity album = request.albumId() == null ? null : albumForArtist(artist.getId(), request.albumId());
         SongEntity song = SongEntity.builder().name(request.name()).file(uploadAudio(request.file(), "songs/audio/" + artist.getId()))
                 .image(uploadImage(request.image(), "songs/images/" + artist.getId())).lyrics(request.lyrics())
-                .duration(request.duration()).playCount(0L).albumId(album.getId()).artistId(artist.getId())
+                .duration(request.duration()).playCount(0L).albumId(album == null ? null : album.getId()).artistId(artist.getId())
                 .status(DRAFT).createdAt(LocalDateTime.now()).updatedAt(LocalDateTime.now()).build();
         return songResponse(songs.save(song));
     }
@@ -113,7 +114,8 @@ public class ArtistContentService {
 
     @Transactional
     public ArtistContentResponse updateSong(Long userId, Long songId, UpdateArtistSongRequest request) {
-        SongEntity song = ownedSong(userId, songId); editable(song.getStatus()); albumForArtist(song.getArtistId(), request.albumId());
+        SongEntity song = ownedSong(userId, songId); editable(song.getStatus());
+        if (request.albumId() != null) albumForArtist(song.getArtistId(), request.albumId());
         song.setName(request.name()); song.setLyrics(request.lyrics()); song.setDuration(request.duration()); song.setAlbumId(request.albumId());
         if (hasFile(request.file())) song.setFile(uploadAudio(request.file(), "songs/audio/" + song.getArtistId()));
         if (hasFile(request.image())) song.setImage(uploadImage(request.image(), "songs/images/" + song.getArtistId()));
