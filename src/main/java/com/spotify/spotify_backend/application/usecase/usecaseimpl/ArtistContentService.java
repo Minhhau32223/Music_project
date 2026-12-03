@@ -139,6 +139,15 @@ public class ArtistContentService {
     public List<ArtistContentResponse> pendingSongs() { return songs.findByStatusOrderByCreatedAtAsc(PENDING).stream().map(this::songResponse).toList(); }
     @Transactional(readOnly = true)
     public List<ArtistContentResponse> pendingAlbums() { return albums.findByStatusOrderByCreatedAtAsc(PENDING).stream().map(this::albumResponse).toList(); }
+    @Transactional(readOnly = true)
+    public List<ArtistContentResponse> allSongs() { return songs.findAllByOrderByCreatedAtDesc().stream().map(this::songResponse).toList(); }
+    @Transactional(readOnly = true)
+    public List<ArtistContentResponse> allAlbums() { return albums.findAllByOrderByCreatedAtDesc().stream().map(this::albumResponse).toList(); }
+    @Transactional(readOnly = true)
+    public List<ArtistContentResponse> songsByStatus(String status) { validateModerationStatus(status); return songs.findByStatusOrderByCreatedAtDesc(status).stream().map(this::songResponse).toList(); }
+    @Transactional(readOnly = true)
+    public List<ArtistContentResponse> albumsByStatus(String status) { validateModerationStatus(status); return albums.findByStatusOrderByCreatedAtDesc(status).stream().map(this::albumResponse).toList(); }
+    private void validateModerationStatus(String status) { if (!List.of(DRAFT, PENDING, PUBLISHED, REJECTED, DISABLED).contains(status)) throw new BadRequestException("Unsupported content status"); }
     @Transactional @CacheEvict(cacheNames={"topSongs","newReleases","songDetail","albumDetail"}, allEntries=true) public ArtistContentResponse approveSong(Long id) { SongEntity s = pendingSong(id); s.setStatus(PUBLISHED); s.setPublishedAt(LocalDateTime.now()); s.setUpdatedAt(LocalDateTime.now()); return songResponse(songs.save(s)); }
     @Transactional @CacheEvict(cacheNames={"topSongs","newReleases","songDetail","albumDetail"}, allEntries=true) public ArtistContentResponse rejectSong(Long id, RejectContentRequest r) { SongEntity s = pendingSong(id); s.setStatus(REJECTED); s.setRejectionReason(r.rejectionReason()); s.setUpdatedAt(LocalDateTime.now()); return songResponse(songs.save(s)); }
     @Transactional @CacheEvict(cacheNames={"topSongs","newReleases","songDetail","albumDetail"}, allEntries=true) public ArtistContentResponse disableSong(Long id) { SongEntity s = requiredSong(id); if (!PUBLISHED.equals(s.getStatus())) throw new ConflictException("Only published songs can be disabled"); s.setStatus(DISABLED); s.setUpdatedAt(LocalDateTime.now()); return songResponse(songs.save(s)); }

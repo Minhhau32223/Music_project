@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
   return response(applications.save(ArtistApplicationEntity.builder().userId(userId).artistName(request.artistName()).bio(request.bio()).profileImage(profileImage).status(ArtistApplicationStatus.PENDING).build())); }
  public List<ArtistApplicationResponse> mine(Long userId){return applications.findByUserIdOrderBySubmittedAtDesc(userId).stream().map(this::response).toList();}
  public List<ArtistApplicationResponse> pending(){return applications.findByStatusOrderBySubmittedAtAsc(ArtistApplicationStatus.PENDING).stream().map(this::response).toList();}
+ public List<ArtistApplicationResponse> all(){return applications.findAllByOrderBySubmittedAtDesc().stream().map(this::response).toList();}
+ public List<ArtistApplicationResponse> byStatus(String value) { try { return applications.findByStatusOrderBySubmittedAtDesc(ArtistApplicationStatus.valueOf(value.toUpperCase())).stream().map(this::response).toList(); } catch (IllegalArgumentException | NullPointerException ex) { throw new BadRequestException("Unsupported application status"); } }
  public ArtistApplicationResponse get(Long id){return response(applications.findById(id).orElseThrow(()->new NotFoundException("Artist application not found")));}
  @Transactional public ArtistApplicationResponse approve(Long id,Long adminId){ ArtistApplicationEntity app=pending(id); UserEntity user=users.findById(app.getUserId()).orElseThrow(()->new NotFoundException("User not found"));
   if(artists.findByUserId(user.getId()).isEmpty()) artists.save(ArtistEntity.builder().userId(user.getId()).name(app.getArtistName()).bio(app.getBio()).profileImage(app.getProfileImage()).build());

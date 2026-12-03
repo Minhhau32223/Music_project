@@ -21,6 +21,8 @@ public interface SongJpaRepository extends JpaRepository<SongEntity, Long> {
     List<SongEntity> findByNameContainingIgnoreCaseAndStatus(String keyword, String status);
     List<SongEntity> findByArtistIdOrderByCreatedAtDesc(Long artistId);
     List<SongEntity> findByStatusOrderByCreatedAtAsc(String status);
+    List<SongEntity> findAllByOrderByCreatedAtDesc();
+    List<SongEntity> findByStatusOrderByCreatedAtDesc(String status);
 
     @Query("SELECT s FROM SongEntity s WHERE s.status = 'PUBLISHED' AND (:artistId IS NULL OR s.artistId = :artistId) AND (:albumId IS NULL OR s.albumId = :albumId)")
     Page<SongEntity> findSongsByFilters(

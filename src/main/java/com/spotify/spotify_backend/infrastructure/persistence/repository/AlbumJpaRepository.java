@@ -17,5 +17,7 @@ public interface AlbumJpaRepository extends JpaRepository<AlbumEntity, Long> {
     List<AlbumEntity> findByNameContainingIgnoreCaseAndStatus(String keyword, String status);
     List<AlbumEntity> findByArtistIdOrderByCreatedAtDesc(Long artistId);
     List<AlbumEntity> findByStatusOrderByCreatedAtAsc(String status);
+    List<AlbumEntity> findAllByOrderByCreatedAtDesc();
+    List<AlbumEntity> findByStatusOrderByCreatedAtDesc(String status);
     
 }

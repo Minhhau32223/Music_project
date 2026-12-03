@@ -6,5 +6,7 @@ import com.spotify.spotify_backend.infrastructure.persistence.entity.ArtistAppli
 public interface ArtistApplicationJpaRepository extends JpaRepository<ArtistApplicationEntity,Long> {
  List<ArtistApplicationEntity> findByUserIdOrderBySubmittedAtDesc(Long userId);
  List<ArtistApplicationEntity> findByStatusOrderBySubmittedAtAsc(ArtistApplicationStatus status);
+ List<ArtistApplicationEntity> findAllByOrderBySubmittedAtDesc();
+ List<ArtistApplicationEntity> findByStatusOrderBySubmittedAtDesc(ArtistApplicationStatus status);
  boolean existsByUserIdAndStatus(Long userId, ArtistApplicationStatus status);
 }
